@@ -1,0 +1,3 @@
+# Run reconciliation daily at 06:00 local time (strictly read-only against the CRM).
+# Install with: crontab -e
+0 6 * * * cd /path/to/bellhaven-crm-sync && /path/to/bellhaven-crm-sync/.venv/bin/python -m src.pipeline >> /path/to/bellhaven-crm-sync/data/daily_sync.log 2>&1

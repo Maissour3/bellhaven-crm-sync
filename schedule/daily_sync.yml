@@ -1,0 +1,31 @@
+name: Daily Bellhaven CRM Ownership Sync
+
+on:
+  schedule:
+    # Run daily at 06:00 UTC before US sales hours
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  reconcile-bellhaven:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run read-only reconciliation pipeline
+        env:
+          CRM_BASE_URL: ${{ vars.CRM_BASE_URL }}
+          CRM_API_TOKEN: ${{ secrets.CRM_API_TOKEN }}
+          BELLHAVEN_PARENT_ID: ${{ vars.BELLHAVEN_PARENT_ID }}
+          MIN_EXPECTED_LOCATIONS: "20"
+        run: python -m src.pipeline
